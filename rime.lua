@@ -14,30 +14,30 @@
 
 --- date/time translator
 function date_translator(input, seg)
-  if (string.match(input, "``")~=nil) then
+  if (string.match(input, "^;/")~=nil) then
       -- Candidate(type, start, end, text, comment)
-	if (input == "``time") then
+	if (input == ";/time") then
 	  yield(Candidate("time", seg.start, seg._end, os.date("%H:%M:%S"), " 現在時間"))
 	  return
 	end
 
-	if (input == "``now") then
+	if (input == ";/now") then
 	  yield(Candidate("date", seg.start, seg._end, os.date("%Y年%m月%d日"), " 現在日期"))
 	  return
 	end
 	
-	if(input=="``") then
+	if(input==";/") then
 	  yield(Candidate("date", seg.start, seg._end, "" , "擴充模式"))
 	  return
 	end
 
-	y, m, d = string.match(input, "``(%d+)/(%d?%d)/(%d?%d)$")
+	y, m, d = string.match(input, "^;/(%d+)/(%d?%d)/(%d?%d)$")
 	if(y~=nil) then
 	  yield(Candidate("date", seg.start, seg._end, y.."年"..m.."月"..d.."日" , " 日期"))
 	  return
 	end
 	
-	m, d = string.match(input, "``(%d?%d)/(%d?%d)$")
+	m, d = string.match(input, "^;/(%d?%d)/(%d?%d)$")
 	if(m~=nil) then
 	  yield(Candidate("date", seg.start, seg._end, m.."月"..d.."日" , " 日期"))
 	  return

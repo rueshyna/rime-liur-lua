@@ -9,9 +9,8 @@ schema:
   author:
     - 制作人
   description: |
-    蝦米-拼音-注音反查輸入法
+    蝦米-注音反查輸入法
   dependencies:
-    - luna_pinyin
     - bopomofo_tw
 switches:
   - name: ascii_mode
@@ -36,7 +35,7 @@ engine:
     - recognizer
     - key_binder
     - speller
-#    - punctuator
+    - punctuator
     - selector
     - navigator
     - express_editor
@@ -47,7 +46,6 @@ engine:
     - abc_segmentor
     - affix_segmentor@mkst
     - affix_segmentor@liurqry
-    - affix_segmentor@pinyin
     - affix_segmentor@phonetic
 #    - punct_segmentor
     - fallback_segmentor
@@ -59,7 +57,6 @@ engine:
     - table_translator@fixed
     - table_translator@liurqry
     - table_translator
-    - script_translator@pinyin
     - script_translator@phonetic
 
     - lua_translator@date_translator
@@ -80,20 +77,19 @@ liu_w2c:
   opencc_config: liu_w2c.json
   option_name: liu_w2c
   show_in_comment: true
-  tags: [ abc, pinyin, mkst, phonetic ]
+  tags: [ abc, mkst, phonetic ]
   tips: all
 
-zh_tw:	#只針對拼音及注音反查進行台灣用語轉換
+zh_tw:	#只針對注音反查進行台灣用語轉換
   opencc_config: t2tw.json
   option_name: zh_tw
-  tags: [ pinyin, phonetic ]
+  tags: [ phonetic ]
 
 simplifier:
   tips: all	# 簡化字模式下提示對應的傳統漢字
 
 speller:
   alphabet: "abcdefghijklmnopqrstuvwxyz[];',."
-  delimiter: "`"
   algebra:
     - xform/^~(.*)$/$1
 #為了加強造詞準確性，在字典中，以「~」前綴標記非標準拆字，再透過拼寫語法去除「~」後，送入辭典查詢
@@ -136,20 +132,6 @@ liurqry:
   closing_tips: 【蝦米】
   initial_quality: 300	# 調整該編譯器出字優先度
   tag: liurqry
-
-pinyin:
-  tag: pinyin
-  dictionary: luna_pinyin
-  prefix: "`"
-# 漢語拼音輸入以「`」引導
-  suffix: "'"
-  preedit_format: &pinyin
-    - xform/([nl])v/$1ü/
-    - xform/([nl])ue/$1üe/
-    - xform/([jqxy])v/$1u/
-  tips: 【拼音】
-  closing_tips: 【蝦米】
-  initial_quality: 0.2	# 調整該編譯器出字優先度
 
 phonetic:
   tag: phonetic
@@ -200,8 +182,10 @@ phonetic_reverse_lookup:
     - xform/$/}/
 
 punctuator:
-#  import_preset: default
-#  import_preset: alternative
+  half_shape:
+    "`": { commit: "`" }
+  full_shape:
+    "`": { commit: "`" }
 
 key_binder:
   import_preset: default
@@ -214,10 +198,8 @@ recognizer:
     url: ^(www[.]|https?:|ftp:|mailto:).*$
     phonetic: "';[1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/=6347-]*'?$"
 # 注音反查引導鍵
-    pinyin: "`[a-z']*'?$"
-# 漢語拼音輸入引導鍵
-    mkst: "^;[a-z,.'`]*$"
+    mkst: "^;[a-z,.']*$"
 #造詞引導
     liurqry: ";;[a-z']*'?$"
 # 讀音反查引導鍵
-    lua: "``[a-z0-9/:]*'?$"
+    lua: ";/[a-z0-9/:]*'?$"
